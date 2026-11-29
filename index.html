@@ -99,13 +99,17 @@ function tab(t){S.tab=t;render();scrollTo(0,0)}
 function fmtInp(el){if(!el||el.type==="date")return;const raw=String(el.value||"");const neg=raw.trim().startsWith("-");const d=raw.replace(/[^0-9]/g,"");if(!d){el.value=neg?"-":"";return}const f=d.replace(/\B(?=(\d{3})+(?!\d))/g,".");const out=(neg?"-":"")+f;if(el.value!==out)el.value=out}
 function fmtAll(){document.querySelectorAll('input[inputmode="text"]').forEach(fmtInp)}
 document.addEventListener("input",e=>{if(e.target&&e.target.matches&&e.target.matches('input[inputmode="text"]'))fmtInp(e.target)});
+const NAVL={home:"Beranda",bmr:"Transaksi",bms:"Keuangan",lap:"Laporan",bak:"Lainnya"};
+const NIC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',bmr:'<path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',bms:'<path d="M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 13h3"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',bak:'<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>'};
+function navIco(k,on){return `<svg width="28" height="28" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NIC[k]}</svg>`}
 function render(){
  $("#st").textContent=RO?"Hanya baca":db?(ready?(navigator.onLine?"Online · tersinkron":"Offline · tersimpan di HP"):"Menghubungkan…"):"Belum tersambung";
  ["home","bmr","bms","lap","bak"].forEach(k=>$("#n_"+k).className=S.tab==k?"on":"");
+ ["home","bmr","bms","lap","bak"].forEach(k=>{const b=$("#n_"+k);b.style.display="flex";b.style.flexDirection="column";b.style.alignItems="center";b.style.gap="3px";b.innerHTML=navIco(k,S.tab==k)+"<span>"+NAVL[k]+"</span>"});
  const pr=S.tab=="bmr"||S.tab=="bms"||S.tab=="home";$("#ctl").style.display=pr?"":"none";$("#fab").style.display=(S.tab=="bmr"||S.tab=="bms")&&!RO?"":"none";
  $("#sb").value=S.bln;$("#sh").value=S.half;
  $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak})[S.tab]();fmtAll()}
-function card(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id}')"><div class="r"><b>${esc(e.merek||"–")}</b><span class="mu">${fd(e.tgl)}</span></div><div class="mu">${esc((e.pengirim||"–")+(e.pabrik?" ("+e.pabrik+")":""))} → ${esc(e.tujuan||"–")}</div><div class="mu">${esc(e.plat)} ${e.sopir?"("+esc(e.sopir)+")":""}</div>${num(e.d)?"":'<div class="bad" style="font-size:12px;margin-top:4px">⚠ Ongkos per kg belum diisi</div>'}<div class="r g2"><span>${fm(e.karung)} karung = ${fm(c.ton)} ton</span><b>${rp(c.total)}</b></div>${e.bayar?`<div class="r"><span class="mu">Dibayar ${rp(e.bayar)}</span></div>`:""}</div>`}
+function cardA(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id}')"><div class="r"><b>${esc(e.merek||"–")}</b><span class="mu">${fd(e.tgl)}</span></div><div class="mu">${esc((e.pengirim||"–")+(e.pabrik?" ("+e.pabrik+")":""))} → ${esc(e.tujuan||"–")}</div><div class="mu">${esc(e.plat)} ${e.sopir?"("+esc(e.sopir)+")":""}</div>${num(e.d)?"":'<div class="bad" style="font-size:12px;margin-top:4px">⚠ Ongkos per kg belum diisi</div>'}<div class="r g2"><span>${fm(e.karung)} karung = ${fm(c.ton)} ton</span><b>${rp(c.total)}</b></div>${e.bayar?`<div class="r"><span class="mu">Dibayar ${rp(e.bayar)}</span></div>`:""}</div>`}
 function vHome(){const b=S.bln,h=S.half,p=P["BMR-"+b+"-"+h],q=sums((p&&p.rows)||[]),si=sisaInfo(b,h),kn=keuntunganRinci(b,h),per=`${h==1?"1–15":"16–31"} ${BLN[b]} ${S.year}`;
  const all=Object.values(P).filter(x=>x.t=="BMR");let n=0,ton=0,tag=0,by=0,pjAll=0;all.forEach(x=>{const z=sums(x.rows||[]);n+=(x.rows||[]).length;ton+=z.ton;tag+=z.tag+z.mut;by+=z.bay+num(x.bayar);});pjAll=Object.entries(P).filter(([k,x])=>x.t=="BMR").reduce((a,[k,x])=>a+pajakDoc(x,k),0);
  const sisaAll=tag-by-pjAll,dibayar=by;
@@ -155,7 +159,27 @@ async function mutField(t,k,fn){if(!db||RO||busy)return false;busy=true;try{cons
 async function addTambahKas(){const j=num(document.getElementById("tk_jml").value);if(!j){alert("Isi jumlah.");return}const e={id:"t"+Date.now().toString(36),tgl:document.getElementById("tk_tgl").value||"",ket:document.getElementById("tk_ket").value.trim(),jumlah:j};if(await mutField("BMS","tambahList",L=>[...L,e])){document.getElementById("tk_jml").value="";document.getElementById("tk_ket").value=""}}
 async function removeTambahKas(id){if(!confirm("Hapus penambahan ini?"))return;await mutField("BMS","tambahList",L=>L.filter(x=>x.id!=id))}
 function vBmsIn(){const es=rows("BMS").filter(e=>JENIS.includes(e.jenis)).sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||""));const by=JENIS.map(j=>[j,es.filter(e=>e.jenis==j).reduce((a,e)=>a+e.jumlah,0)]).filter(x=>x[1]);
- return `<div class="sum"><div style="color:#cfd9e4;font-size:13px">Keuangan BMS · ${BLN[S.bln]} ${S.half==1?"1–15":"16–akhir"}</div><div class="g" style="grid-template-columns:1fr">${by.length?by.map(([j,v])=>`<span class="r"><span>${esc(jl(j))}</span><b>${rp(v)}</b></span>`).join(""):"<span>Belum ada catatan.</span>"}</div>${kasHtml()}</div>`+BMSP()+aaHtml()+es.map(e=>`<div class="cd" onclick="openG('${e.id}')"><div class="r"><b>${esc(jl(e.jenis))}</b><b>${rp(e.jumlah)}</b></div><div class="mu">${fd(e.tgl)} ${esc(e.ket)}</div></div>`).join("")}
+ return `<div class="sum"><div style="color:#cfd9e4;font-size:13px">Keuangan BMS · ${BLN[S.bln]} ${S.half==1?"1–15":"16–akhir"}</div><div class="g" style="grid-template-columns:1fr">${by.length?by.map(([j,v])=>`<span class="r"><span>${esc(jl(j))}</span><b>${rp(v)}</b></span>`).join(""):"<span>Belum ada catatan.</span>"}</div>${kasHtml()}</div>`+BMSP()+aaHtml()+es.map(e=>`<div class="cd" onclick="openG('${e.id}')"><div class="r"><b>${esc(jl(e.jenis))}</b><b>${rp(e.jumlah)}</b></div><div class="mu">${fd(e.tgl)} ${esc(e.ket)}</div></div>${barBms(e)}`).join("")}
+function card(e){return cardA(e)+barBmr(e)}
+const FOTO={};
+const FDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open("mbsfoto",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
+ async put(id,arr){const db=await this.open();return new Promise(res=>{const t=db.transaction("f","readwrite");t.objectStore("f").put(arr,id);t.oncomplete=()=>res()})},
+ async del(id){const db=await this.open();return new Promise(res=>{const t=db.transaction("f","readwrite");t.objectStore("f").delete(id);t.oncomplete=()=>res()})},
+ async all(){const db=await this.open();return new Promise(res=>{const out={};const c=db.transaction("f").objectStore("f").openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue()}else res(out)}})}};
+function kompres(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.8))};img.src=URL.createObjectURL(file)})}
+function fotoTambah(id){const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.multiple=true;inp.onchange=async()=>{const arr=(FOTO[id]||[]).slice();for(const f of inp.files)arr.push(await kompres(f));FOTO[id]=arr;await FDB.put(id,arr);render()};inp.click()}
+function fotoLihat(id,i){window.open(FOTO[id][i],"_blank")}
+async function hapusId(t,id){if(!confirm("Hapus data ini?"))return;if(await mut(t,r=>r.filter(x=>x.id!=id))){delete FOTO[id];await FDB.del(id);toast("Dihapus")}}
+function teksTrx(t,id){if(t=="BMR"){const e=rows("BMR").find(x=>x.id==id);if(!e)return"";const c=calc(e);return `PENGIRIMAN ${fd(e.tgl)}\n${e.merek||"-"}\n${e.pengirim||"-"}${e.pabrik?" ("+e.pabrik+")":""} → ${e.tujuan||"-"}\nPlat: ${e.plat||"-"} (${e.sopir||"-"})\n${fm(e.karung)} karung = ${fm(c.ton)} ton\nTotal: ${rp(c.total)}`}const e=rows("BMS").find(x=>x.id==id);if(!e)return"";return `${jl(e.jenis)}\n${fd(e.tgl)} ${e.ket||""}\nJumlah: ${rp(e.jumlah)}`}
+async function waTrx(t,id){const text=teksTrx(t,id),fs=FOTO[id]||[];
+ const files=[];for(let i=0;i<fs.length;i++){const b=await (await fetch(fs[i])).blob();files.push(new File([b],"foto-"+(i+1)+".jpg",{type:"image/jpeg"}))}
+ if(navigator.share&&files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text,title:"MAS Ekspedisi"})}catch(e){}return}
+ if(navigator.share){try{await navigator.share({text,title:"MAS Ekspedisi"})}catch(e){}return}
+ window.open("https://wa.me/?text="+encodeURIComponent(text+(files.length?"\n(foto tidak bisa dibagikan di browser ini)":"")),"_blank")}
+function barBtn(f,t){return `<button class="pl" style="padding:6px 10px;font-size:13px" onclick="event.stopPropagation();${f}">${t}</button>`}
+function fotoBar(id,t){const fs=FOTO[id]||[];const ed=t=="BMR"?`openF('${id}')`:`openG('${id}')`;return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;padding:0 4px">${barBtn(ed,"Edit")}${barBtn(`fotoTambah('${id}')`,"Upload foto")}${barBtn(`hapusId('${t}','${id}')`,"Hapus")}${barBtn(`waTrx('${t}','${id}')`,"Share WA")}</div>${fs.length?`<div style="display:flex;gap:6px;overflow-x:auto;margin:-6px 0 12px;padding:0 4px">${fs.map((u,i)=>`<img src="${u}" onclick="event.stopPropagation();fotoLihat('${id}',${i})" style="height:64px;border-radius:8px;flex:0 0 auto">`).join("")}</div>`:""}`}
+function barBmr(e){return fotoBar(e.id,"BMR")}
+function barBms(e){return fotoBar(e.id,"BMS")}
 function PC(){return S.year==2026?"periode":"periode"+S.year}
 function CF(){return S.year==2026?"cfg/laporan":"cfg"+S.year+"/laporan"}
 const sumD=(t,f)=>Object.values(P).filter(x=>x.t==t).reduce((a,x)=>a+f(x),0);
@@ -352,4 +376,5 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 if(!window.firebase||!window.FIREBASE_CONFIG||/^ISI/.test(FIREBASE_CONFIG.apiKey||"ISI")){toast("Isi file firebase-config.js terlebih dahulu.")}
 else{firebase.initializeApp(FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(u=>{if(u){if($("#lg").open)$("#lg").close();startSync()}else{render();$("#lg").showModal()}})}
 document.getElementById("hlogo").src=LOGO;
+(async()=>{try{Object.assign(FOTO,await FDB.all());render()}catch(e){}})();
 </script></body></html>
