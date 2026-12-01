@@ -178,7 +178,7 @@ async function waTrx(t,id){const text=teksTrx(t,id),fs=FOTO[id]||[];
  window.open("https://wa.me/?text="+encodeURIComponent(text+(files.length?"\n(foto tidak bisa dibagikan di browser ini)":"")),"_blank")}
 function barBtn(f,t){return `<button class="pl" style="padding:6px 10px;font-size:13px" onclick="event.stopPropagation();${f}">${t}</button>`}
 function fotoBar(id,t){const fs=FOTO[id]||[];const ed=t=="BMR"?`openF('${id}')`:`openG('${id}')`;return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;padding:0 4px">${barBtn(ed,"Edit")}${barBtn(`fotoTambah('${id}')`,"Upload foto")}${barBtn(`hapusId('${t}','${id}')`,"Hapus")}${barBtn(`waTrx('${t}','${id}')`,"Share WA")}</div>${fs.length?`<div style="display:flex;gap:6px;overflow-x:auto;margin:-6px 0 12px;padding:0 4px">${fs.map((u,i)=>`<img src="${u}" onclick="event.stopPropagation();fotoLihat('${id}',${i})" style="height:64px;border-radius:8px;flex:0 0 auto">`).join("")}</div>`:""}`}
-function barBmr(e){return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;padding:0 4px">${barBtn(`openF('${e.id}')`,"Edit")}${barBtn(`hapusId('BMR','${e.id}')`,"Hapus")}</div>`}
+function barBmr(e){return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;padding:0 4px">${barBtn(`hapusId('BMR','${e.id}')`,"Hapus")}</div>`}
 function barBms(e){return fotoBar(e.id,"BMS")}
 function PC(){return S.year==2026?"periode":"periode"+S.year}
 function CF(){return S.year==2026?"cfg/laporan":"cfg"+S.year+"/laporan"}
