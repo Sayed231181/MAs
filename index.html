@@ -325,14 +325,14 @@ function vLap27(){
  const yr=S.year,pr=(b,h)=>P["BMR-"+b+"-"+h],lv=lapVal();
  const ln=(l,v,bold)=>`<tr><td style="padding:9px 4px;border-bottom:1px solid #24463d;${bold?"font-weight:700;":""}">${l}</td><td style="padding:9px 4px;border-bottom:1px solid #24463d;text-align:right;white-space:nowrap;${bold?"font-weight:700;":""}">${rp(v)}</td></tr>`;
  const tb=h=>`<div style="font-size:20px;font-weight:700;color:#fff;margin:6px 0 8px">${h}</div><table style="width:100%;border-collapse:collapse;font-size:14px">`;
- let A=0,B=0,C=0,D=0,F=0,G=0;
+ let A=0,B=0,C=0,D=0,FT=0,FC1=0,FC2=0,G=0;
  Object.keys(P).filter(k=>k.startsWith("BMS-")).forEach(k=>{const [,b,h]=k.split("-").map(Number),s=P[k]||{rows:[]},R=((pr(b,h)||{}).rows)||[],q=sums(R);
   const T=jn(s,"Ongkos Trontón"),C1=jn(s,"Ongkos Cold 1"),C2=jn(s,"Ongkos Cold 2"),OT=jn(s,"Operasional Trontón"),OC1=jn(s,"Operasional Cold 1"),OC2=jn(s,"Operasional Cold 2"),OY=jn(s,"Operasional YED"),OP=jn(s,"Biaya operasional ekspedisi");
   const kb=q.tag-(T+C1+C2)-trukOf(b,h)*FEEPT-OP;
-  A+=0.5*kb;B+=T;C+=C1;D+=C2;F+=OT+OC1+OC2;G+=OY});
- const E=A+B+C+D,H=E-G;
+  A+=0.5*kb;B+=T;C+=C1;D+=C2;FT+=OT;FC1+=OC1;FC2+=OC2;G+=OY});
+ const F=FT+FC1+FC2,E=A+B+C+D,H=E-G;
  return `<div class="sum" style="margin-bottom:10px">${tb("NERACA")}${NER.map(([k,l])=>ln(l,lv.N[k])).join("")}${ln("Keuntungan bersih usaha ekspedisi",lv.N.pembayaran-lv.N.pajak-lv.N.ongkos-lv.N.fee-lv.N.operasional,1)}</table></div>`
- +`<div class="sum" style="margin-bottom:10px">${tb("KAS YED · "+yr)}<tr><td colspan="2" style="padding:4px;color:#cfd9e4;font-size:13px">Akumulasi Januari–Desember</td></tr>${ln("A. PENDAPATAN EXPEDISI (50% keuntungan bersih)",A)}${ln("B. PENDAPATAN TRONTON",B)}${ln("C. PENDAPATAN COLD 1",C)}${ln("D. PENDAPATAN COLD 2",D)}${ln("E. TOTAL PENDAPATAN (A+B+C+D)",E,1)}${ln("F. BIAYA PERAWATAN TRUK (operasional trontón + cold 1 + cold 2)",F)}${ln("G. BIAYA OPERASIONAL YED",G)}${ln("H. KEUNTUNGAN BERSIH YED (E − G)",H,1)}</table></div>`}
+ +`<div class="sum" style="margin-bottom:10px">${tb("KAS YED · "+yr)}<tr><td colspan="2" style="padding:4px;color:#cfd9e4;font-size:13px">Akumulasi Januari–Desember</td></tr>${ln("A. PENDAPATAN EXPEDISI (50% keuntungan bersih)",A)}${ln("B. PENDAPATAN TRONTON",B)}${ln("C. PENDAPATAN COLD 1",C)}${ln("D. PENDAPATAN COLD 2",D)}${ln("E. TOTAL PENDAPATAN (A+B+C+D)",E,1)}${ln("F. BIAYA PERAWATAN TRUK (total)",F,1)}${ln("F1. Trontón",FT)}${ln("F2. Cold 1",FC1)}${ln("F3. Cold 2",FC2)}${ln("G. BIAYA OPERASIONAL YED",G)}${ln("H. KEUNTUNGAN BERSIH YED (E − G)",H,1)}</table></div>`}
 function vLapOld(){const {N,Y}=lapVal(),kn=N.pembayaran-N.pajak-N.ongkos-N.fee-N.operasional,tp=Y.pendapatan+Y.sewa+Y.mutasi+Y.p10,ky=tp-Y.biaya;
  const ln=(l,v)=>`<div class="ln"><span>${l}</span><span>${rp(v)}</span></div>`;
  const adj=(k,l)=>`<div class="ln"><span>${l}</span><input type="text" inputmode="text" value="${num((CFG.adj||{})[k])}" ${RO?"disabled":""} onchange="setA('${k}',this.value)"></div>`;
