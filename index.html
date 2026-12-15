@@ -126,7 +126,7 @@ const BH27=[["Pak Roni",70000],["Pak Wardi",70000],["Pak Fiki",60000],["Alwi",50
 function vBms27(){const b=S.bln,h=S.half,R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=sums(R),s=P["BMS-"+b+"-"+h]||{rows:[]},bm=P["BMS-"+b+"-"+h]||{};
  const T=jn(s,"Ongkos Trontón"),C1=jn(s,"Ongkos Cold 1"),C2=jn(s,"Ongkos Cold 2"),OT=jn(s,"Operasional Trontón"),OC1=jn(s,"Operasional Cold 1"),OC2=jn(s,"Operasional Cold 2"),OY=jn(s,"Operasional YED"),
   OM=jn(s,"Ongkos mutasi"),OP=jn(s,"Biaya operasional ekspedisi"),AM=jn(s,"Ambilan Abang Adi"),
-  fee=trukOf(b,h)*FEEPT,k=q.tag-(OM+T+C1+C2)-OP,half=0.5*k,saldoYED=half+(T+C1+C2)+OP-OT-OC1-OC2,aa=half-AM,
+  fee=trukOf(b,h)*FEEPT,k=q.tag-(OM+T+C1+C2)-OP,half=0.5*k,saldoYED=half+(T+C1+C2)-OT-OC1-OC2-OY,aa=half-AM,
   saldoPT=num(bm.saldoPT),saldoExp=num(bm.saldoExp);
  const ln=(l,v,cls)=>`<div class="ln"${cls?' style="font-weight:700"':""}><span>${l}</span><span>${rp(v)}</span></div>`;
  const hd=t=>`<div style="color:#cfd9e4;font-size:13px;margin:10px 0 4px">${t}</div>`;
@@ -134,7 +134,7 @@ function vBms27(){const b=S.bln,h=S.half,R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=
  return payRows()+`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px">KEUANGAN EXPEDISI PT.MAS · ${BLN[b]} ${h==1?"1–15":"16–akhir"}</div><div style="color:#cfd9e4;font-size:13px;margin-top:8px">TAGIHAN EXPEDISI</div><div style="font-size:30px;font-weight:700;color:#fff">${rp(q.tag)}</div></div>`
  +`<div class="sum" style="margin-bottom:10px">${ln("SALDO REKENING PT.MAS",saldoPT)}${ln("SALDO OPERASIONAL PT.MAS (= kas rek expedisi)",kasInfo(b,h).ak)}${ln("A. ONGKOS MOBIL (sewa + trontón + cold 1 + cold 2)",OM+T+C1+C2)}${ln("B. ONGKOS OPERASIONAL",OP)}${ln("C. PENDAPATAN BERSIH (total tagihan periode − A − B)",q.tag-(OM+T+C1+C2)-OP,1)}</div>`
  +`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px;margin-bottom:4px">Input saldo rekening (manual)</div>${pin("BMS","saldoPT","SALDO REK PT.MAS")}${pin("BMS","saldoExp","SALDO REK EXPEDISI")}${pin("BMS","saldoOps","SALDO REK OPERASIONAL EXPEDISI")}</div>`
- +`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px;margin-bottom:4px">KEUANGAN YED</div>${ln("A. ONGKOS MOBIL (trontón + cold 1 + cold 2)",T+C1+C2)}${ln("B. ONGKOS OPERASIONAL",OP)}${ln("C. OPERASIONAL TRONTON",OT)}${ln("D. OPERASIONAL COLD 1",OC1)}${ln("E. OPERASIONAL COLD 2",OC2)}${ln("F. OPERASIONAL YED",OY)}${ln("SALDO YED (50% keuntungan bersih + A + B − C − D − E)",saldoYED,1)}</div>`
+ +`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px;margin-bottom:4px">KEUANGAN YED</div>${ln("A. PENDAPATAN EXPEDISI YED (50% keuntungan bersih)",half)}${ln("B. ONGKOS MOBIL (total)",T+C1+C2,1)}${ln("B1. Ongkos trontón",T)}${ln("B2. Ongkos cold 1",C1)}${ln("B3. Ongkos cold 2",C2)}${ln("C. OPERASIONAL TRONTON",OT)}${ln("D. OPERASIONAL COLD 1",OC1)}${ln("E. OPERASIONAL COLD 2",OC2)}${ln("F. OPERASIONAL YED",OY)}${ln("SALDO YED (A + B − C − D − E − F)",saldoYED,1)}</div>`
  +`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px;margin-bottom:4px">BAGI HASIL PT</div>${ln("Jumlah truk",trukOf(b,h))}${BH27.map(([n,t])=>ln(n+" (truk × Rp "+fm(t)+")",trukOf(b,h)*t)).join("")}${ln("Total bagi hasil PT",fee,1)}</div>`
  +`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px;margin-bottom:4px">SALDO ABANG ADI</div>${ln("A. KEUNTUNGAN ABANG ADI (50% keuntungan bersih)",half)}${ln("B. AMBILAN ABANG ADI",AM)}${ln("C. SISA KAS ABANG ADI (A − B)",aa,1)}</div>`
  +`<div style="color:#cfd9e4;font-size:13px;margin:12px 0 6px">Catatan keuangan</div>${lst}`}
@@ -412,3 +412,4 @@ else{firebase.initializeApp(FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(
 document.getElementById("hlogo").src=LOGO;
 (async()=>{try{Object.assign(FOTO,await FDB.all());render()}catch(e){}})();
 </script></body></html>
+
