@@ -126,7 +126,7 @@ const BH27=[["Pak Roni",70000],["Pak Wardi",70000],["Pak Fiki",60000],["Alwi",50
 function vBms27(){const b=S.bln,h=S.half,R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=sums(R),s=P["BMS-"+b+"-"+h]||{rows:[]},bm=P["BMS-"+b+"-"+h]||{};
  const T=jn(s,"Ongkos Trontón"),C1=jn(s,"Ongkos Cold 1"),C2=jn(s,"Ongkos Cold 2"),OT=jn(s,"Operasional Trontón"),OC1=jn(s,"Operasional Cold 1"),OC2=jn(s,"Operasional Cold 2"),OY=jn(s,"Operasional YED"),
   OM=jn(s,"Ongkos mutasi"),OP=jn(s,"Biaya operasional ekspedisi"),AM=jn(s,"Ambilan Abang Adi"),
-  fee=trukOf(b,h)*FEEPT,k=q.tag-(T+C1+C2)-fee-OP,half=0.5*k,saldoYED=half+T+C1-C2-OT-OC1,aa=half-AM,
+  fee=trukOf(b,h)*FEEPT,k=q.tag-OM-OP,half=0.5*k,saldoYED=half+T+C1-C2-OT-OC1,aa=half-AM,
   saldoPT=num(bm.saldoPT),saldoExp=num(bm.saldoExp);
  const ln=(l,v,cls)=>`<div class="ln"${cls?' style="font-weight:700"':""}><span>${l}</span><span>${rp(v)}</span></div>`;
  const hd=t=>`<div style="color:#cfd9e4;font-size:13px;margin:10px 0 4px">${t}</div>`;
@@ -328,7 +328,7 @@ function vLap27(){
  let A=0,B=0,C=0,D=0,FT=0,FC1=0,FC2=0,G=0;
  Object.keys(P).filter(k=>k.startsWith("BMS-")).forEach(k=>{const [,b,h]=k.split("-").map(Number),s=P[k]||{rows:[]},R=((pr(b,h)||{}).rows)||[],q=sums(R);
   const T=jn(s,"Ongkos Trontón"),C1=jn(s,"Ongkos Cold 1"),C2=jn(s,"Ongkos Cold 2"),OT=jn(s,"Operasional Trontón"),OC1=jn(s,"Operasional Cold 1"),OC2=jn(s,"Operasional Cold 2"),OY=jn(s,"Operasional YED"),OP=jn(s,"Biaya operasional ekspedisi");
-  const kb=q.tag-(T+C1+C2)-trukOf(b,h)*FEEPT-OP;
+  const kb=q.tag-jn(s,"Ongkos mutasi")-OP;
   A+=0.5*kb;B+=T;C+=C1;D+=C2;FT+=OT;FC1+=OC1;FC2+=OC2;G+=OY});
  const E=FT+FC1+FC2,SY=A+B+C+D-E-G;
  return `<div class="sum" style="margin-bottom:10px">${tb("NERACA")}${NER.map(([k,l])=>ln(l,lv.N[k])).join("")}${ln("Keuntungan bersih usaha ekspedisi",lv.N.pembayaran-lv.N.pajak-lv.N.ongkos-lv.N.fee-lv.N.operasional,1)}</table></div>`
