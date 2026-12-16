@@ -112,7 +112,7 @@ function render(){
  $("#sb").value=S.bln;$("#sh").value=S.half;
  $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak})[S.tab]();fmtAll()}
 function cardA(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id}')"><div class="r"><b>${esc(e.merek||"–")}</b><span class="mu">${fd(e.tgl)}</span></div><div class="mu">${esc((e.pengirim||"–")+(e.pabrik?" ("+e.pabrik+")":""))} → ${esc(e.tujuan||"–")}</div><div class="mu">${esc(e.plat)} ${e.sopir?"("+esc(e.sopir)+")":""}</div>${num(e.d)?"":'<div class="bad" style="font-size:12px;margin-top:4px">⚠ Ongkos per kg belum diisi</div>'}<div class="r g2"><span>${fm(e.karung)} karung = ${fm(c.ton)} ton</span><b>${rp(c.total)}</b></div>${e.bayar?`<div class="r"><span class="mu">Dibayar ${rp(e.bayar)}</span></div>`:""}</div>`}
-function vHome(){return `<img src="${TRUCK}" alt="" style="display:block;width:100%;height:190px;object-fit:cover;border-radius:16px;margin:0 0 12px">`+vHomeOld()}
+function vHome(){return `<div style="position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(rgba(10,22,18,.86),rgba(10,22,18,.92)),url(${TRUCK}) center/cover no-repeat"><div style="position:relative">${vHomeOld()}</div></div>`}
 function vHomeOld(){const b=S.bln,h=S.half,p=P["BMR-"+b+"-"+h],q=sums((p&&p.rows)||[]),si=sisaInfo(b,h),kn=keuntunganRinci(b,h),per=`${h==1?"1–15":"16–31"} ${BLN[b]} ${S.year}`;
  const all=Object.values(P).filter(x=>x.t=="BMR");let n=0,ton=0,tag=0,by=0,pjAll=0;all.forEach(x=>{const z=sums(x.rows||[]);n+=(x.rows||[]).length;ton+=z.ton;tag+=z.tag+z.mut;by+=z.bay+num(x.bayar);});pjAll=Object.entries(P).filter(([k,x])=>x.t=="BMR").reduce((a,[k,x])=>a+pajakDoc(x,k),0);
  const sisaAll=tag-by-pjAll,dibayar=by;
