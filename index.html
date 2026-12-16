@@ -110,9 +110,9 @@ function render(){
  ["home","bmr","bms","lap","bak"].forEach(k=>{const b=$("#n_"+k);b.style.display="flex";b.style.flexDirection="column";b.style.alignItems="center";b.style.gap="3px";b.innerHTML=navIco(k,S.tab==k)+"<span>"+NAVL[k]+"</span>"});
  const pr=S.tab=="bmr"||S.tab=="bms"||S.tab=="home";$("#ctl").style.display=pr?"":"none";$("#fab").style.display=(S.tab=="bmr"||S.tab=="bms")&&!RO?"":"none";
  $("#sb").value=S.bln;$("#sh").value=S.half;
- $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak})[S.tab]();fmtAll();$("#app").classList.toggle("hm",S.tab=="home")}
+ $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak})[S.tab]();fmtAll();$("#app").classList.add("hm")}
 function cardA(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id}')"><div class="r"><b>${esc(e.merek||"–")}</b><span class="mu">${fd(e.tgl)}</span></div><div class="mu">${esc((e.pengirim||"–")+(e.pabrik?" ("+e.pabrik+")":""))} → ${esc(e.tujuan||"–")}</div><div class="mu">${esc(e.plat)} ${e.sopir?"("+esc(e.sopir)+")":""}</div>${num(e.d)?"":'<div class="bad" style="font-size:12px;margin-top:4px">⚠ Ongkos per kg belum diisi</div>'}<div class="r g2"><span>${fm(e.karung)} karung = ${fm(c.ton)} ton</span><b>${rp(c.total)}</b></div>${e.bayar?`<div class="r"><span class="mu">Dibayar ${rp(e.bayar)}</span></div>`:""}</div>`}
-function vHome(){return `<div class="bgfoto" style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(10,22,18,.25),rgba(10,22,18,.5)),url(${TRUCK}) center/cover no-repeat"></div>`+vHomeOld()}
+function vHome(){return vHomeOld()}
 function vHomeOld(){const b=S.bln,h=S.half,p=P["BMR-"+b+"-"+h],q=sums((p&&p.rows)||[]),si=sisaInfo(b,h),kn=keuntunganRinci(b,h),per=`${h==1?"1–15":"16–31"} ${BLN[b]} ${S.year}`;
  const all=Object.values(P).filter(x=>x.t=="BMR");let n=0,ton=0,tag=0,by=0,pjAll=0;all.forEach(x=>{const z=sums(x.rows||[]);n+=(x.rows||[]).length;ton+=z.ton;tag+=z.tag+z.mut;by+=z.bay+num(x.bayar);});pjAll=Object.entries(P).filter(([k,x])=>x.t=="BMR").reduce((a,[k,x])=>a+pajakDoc(x,k),0);
  const sisaAll=tag-by-pjAll,dibayar=by;
@@ -426,4 +426,5 @@ else{firebase.initializeApp(FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(
 document.getElementById("hlogo").src=LOGO;
 (async()=>{try{Object.assign(FOTO,await FDB.all());render()}catch(e){}})();
 (function(){const st=document.createElement("style");st.textContent="#app.hm div:not(.bgfoto):not([class=bgfoto]){background:rgba(8,20,16,.42)!important;box-shadow:none!important;border-color:transparent!important}#app.hm div:not(.bgfoto),#app.hm span,#app.hm b{text-shadow:0 1px 3px #000,0 0 6px #000!important}#app.hm .mu{color:#fff!important;opacity:1!important}#app.hm button,#app.hm button *{text-shadow:none!important}";document.head.appendChild(st)})();
+(function(){const bg=document.createElement("div");bg.className="bgfoto";bg.style.cssText="position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(10,22,18,.25),rgba(10,22,18,.5)),url("+TRUCK+") center/cover no-repeat";document.body.appendChild(bg)})();
 </script></body></html>
