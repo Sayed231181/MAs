@@ -333,6 +333,39 @@ async function laporanTransaksi(mode){
  await bagikanPDF(doc,nama,"Laporan Transaksi "+trxPeriode(),mode);
 }
 function vLap(){return S.year>=2027?vLap27():vLapOld()}
+function kasYed27(){let A=0,B=0,C=0,D=0,FT=0,FC1=0,FC2=0,G=0;
+ Object.keys(P).filter(k=>k.startsWith("BMS-")).forEach(k=>{const [,b,h]=k.split("-").map(Number),s=P[k]||{rows:[]},R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=sums(R);
+  const T=jn(s,"Ongkos Trontón"),C1=jn(s,"Ongkos Cold 1"),C2=jn(s,"Ongkos Cold 2"),OT=jn(s,"Operasional Trontón"),OC1=jn(s,"Operasional Cold 1"),OC2=jn(s,"Operasional Cold 2"),OY=jn(s,"Operasional YED"),OP=jn(s,"Biaya operasional ekspedisi");
+  const kb=q.tag-jn(s,"Ongkos mutasi")-OP;
+  A+=0.5*kb;B+=T;C+=C1;D+=C2;FT+=OT;FC1+=OC1;FC2+=OC2;G+=OY});
+ return {A,B,C,D,FT,FC1,FC2,G}}
+async function kasYedPDF(mode){
+ if(!window.jspdf){alert("Library PDF belum dimuat. Periksa koneksi internet lalu coba lagi.");return}
+ const k=kasYed27(),BT=k.B+k.C+k.D,CT=k.FT+k.FC1+k.FC2,SY=k.A+BT-CT-k.G;
+ const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+ doc.addImage(LOGO,"JPEG",15,8,40,28.2);
+ doc.setTextColor(0,90,50);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("PT. MITRA ABADI SAFA",15,41);doc.setTextColor(0,0,0);
+ doc.setFontSize(15);doc.text("LAPORAN KAS YED",105,52,{align:"center"});
+ doc.setFontSize(11);doc.text("Tahun "+S.year+" (akumulasi Januari–Desember)",105,59,{align:"center"});
+ doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Dibuat: "+new Date().toLocaleDateString("id-ID"),105,65,{align:"center"});
+ let y=78;
+ const line=(l,v,b,ind)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(11);doc.text(l,ind?22:15,y);doc.text(rp(v).replace("Rp ","Rp "),195,y,{align:"right"});y+=8};
+ const head=t=>{y+=3;doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(t,15,y);y+=2;doc.line(15,y,195,y);y+=7};
+ head("KAS YED");
+ line("A. Pendapatan expedisi YED (50% keuntungan bersih)",k.A,1);
+ line("B. Pendapatan truk (total)",BT,1);
+ line("B1. Trontón",k.B,0,1);
+ line("B2. Cold 1",k.C,0,1);
+ line("B3. Cold 2",k.D,0,1);
+ line("C. Biaya operasional truk (total)",CT,1);
+ line("C1. Trontón",k.FT,0,1);
+ line("C2. Cold 1",k.FC1,0,1);
+ line("C3. Cold 2",k.FC2,0,1);
+ line("D. Operasional YED",k.G,1);
+ line("E. Total YED (A + B − C − D)",SY,1);
+ const nama="Laporan-Kas-YED-"+S.year+".pdf";
+ await bagikanPDF(doc,nama,"Laporan Kas YED "+S.year,mode);
+}
 function vLap27(){
  const yr=S.year,pr=(b,h)=>P["BMR-"+b+"-"+h],lv=lapVal();
  const ln=(l,v,bold)=>`<tr><td style="padding:9px 4px;border-bottom:1px solid #24463d;${bold?"font-weight:700;":""}">${l}</td><td style="padding:9px 4px;border-bottom:1px solid #24463d;text-align:right;white-space:nowrap;${bold?"font-weight:700;":""}">${rp(v)}</td></tr>`;
@@ -343,8 +376,8 @@ function vLap27(){
   const kb=q.tag-jn(s,"Ongkos mutasi")-OP;
   A+=0.5*kb;B+=T;C+=C1;D+=C2;FT+=OT;FC1+=OC1;FC2+=OC2;G+=OY});
  const BT=B+C+D,CT=FT+FC1+FC2,SY=A+BT-CT-G;
- return `<div class="sum" style="margin-bottom:10px">${tb("NERACA")}${NER.map(([k,l])=>ln(l,lv.N[k])).join("")}${ln("Keuntungan bersih usaha ekspedisi",lv.N.pembayaran-lv.N.pajak-lv.N.ongkos-lv.N.fee-lv.N.operasional,1)}</table></div>`
- +`<div class="sum" style="margin-bottom:10px">${tb("KAS YED · "+yr)}<tr><td colspan="2" style="padding:4px;color:#cfd9e4;font-size:13px">Akumulasi Januari–Desember</td></tr>${ln("A. PENDAPATAN EXPEDISI YED (50% keuntungan bersih)",A)}${ln("B. PENDAPATAN TRUK (total)",BT,1)}${ln("B1. Trontón",B)}${ln("B2. Cold 1",C)}${ln("B3. Cold 2",D)}${ln("C. BIAYA OPERASIONAL TRUK (total)",CT,1)}${ln("C1. Trontón",FT)}${ln("C2. Cold 1",FC1)}${ln("C3. Cold 2",FC2)}${ln("D. OPERASIONAL YED",G)}${ln("E. TOTAL YED (A + B − C − D)",SY,1)}</table></div>`}
+ return `<select class="pl" onchange="setYear(+this.value)" style="margin-bottom:10px">${[2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${y==S.year?"selected":""}>Tahun ${y}</option>`).join("")}</select><div style="display:flex;gap:8px;margin-bottom:10px"><button class="pl" onclick="laporanPDF(false)">Lihat PDF</button><button class="pl" onclick="laporanPDF(2)">Unduh PDF</button><button class="pl" onclick="laporanPDF(true)">Kirim via WA</button></div><div class="sum" style="margin-bottom:10px">${tb("NERACA")}${NER.map(([k,l])=>ln(l,lv.N[k])).join("")}${ln("Keuntungan bersih usaha ekspedisi",lv.N.pembayaran-lv.N.pajak-lv.N.ongkos-lv.N.fee-lv.N.operasional,1)}</table></div>`
+ +`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="pl" onclick="kasYedPDF(false)">Lihat PDF</button><button class="pl" onclick="kasYedPDF(2)">Unduh PDF</button><button class="pl" onclick="kasYedPDF(true)">Kirim via WA</button></div><div class="sum" style="margin-bottom:10px">${tb("KAS YED · "+yr)}<tr><td colspan="2" style="padding:4px;color:#cfd9e4;font-size:13px">Akumulasi Januari–Desember</td></tr>${ln("A. PENDAPATAN EXPEDISI YED (50% keuntungan bersih)",A)}${ln("B. PENDAPATAN TRUK (total)",BT,1)}${ln("B1. Trontón",B)}${ln("B2. Cold 1",C)}${ln("B3. Cold 2",D)}${ln("C. BIAYA OPERASIONAL TRUK (total)",CT,1)}${ln("C1. Trontón",FT)}${ln("C2. Cold 1",FC1)}${ln("C3. Cold 2",FC2)}${ln("D. OPERASIONAL YED",G)}${ln("E. TOTAL YED (A + B − C − D)",SY,1)}</table></div>`}
 function vLapOld(){const {N,Y}=lapVal(),kn=N.pembayaran-N.pajak-N.ongkos-N.fee-N.operasional,tp=Y.pendapatan+Y.sewa+Y.mutasi+Y.p10,ky=tp-Y.biaya;
  const ln=(l,v)=>`<div class="ln"><span>${l}</span><span>${rp(v)}</span></div>`;
  const adj=(k,l)=>`<div class="ln"><span>${l}</span><input type="text" inputmode="text" value="${num((CFG.adj||{})[k])}" ${RO?"disabled":""} onchange="setA('${k}',this.value)"></div>`;
