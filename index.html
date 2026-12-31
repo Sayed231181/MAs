@@ -63,6 +63,7 @@ dialog input,dialog select{width:100%;padding:9px;border:1px solid var(--bd);bor
 <label>Keterangan</label><input id="f_ket"><div class="pv" id="pv"></div>
 <div class="btns"><button id="del" onclick="hapus()">Hapus</button><button onclick="dlg.close()">Batal</button><button class="p" onclick="simpan()">Simpan</button></div>
 <datalist id="dm"></datalist><datalist id="dt"></datalist><datalist id="dp"></datalist><datalist id="dsop"></datalist><datalist id="dpab"><option>PHOKPHAN</option><option>NEW HOPE</option><option>MALINDO</option><option>INDO JAYA</option><option>MABAR</option><option>GOLD COIN</option></datalist></dialog>
+<dialog id="dstk" style="width:92vw;max-width:460px"><b>Stok pakan</b><input type="hidden" id="s_id"><div style="margin-top:8px"><label>Tanggal</label><input type="date" id="s_tgl"></div><div><label>Pakan masuk (kg)</label><input id="s_masuk" inputmode="text"></div><div><label>Pakan keluar (kg)</label><input id="s_keluar" inputmode="text"></div><div><label>Nama petugas</label><input id="s_petugas"></div><div><label>Tujuan / keterangan</label><input id="s_ket"></div><div class="btns" style="margin-top:10px"><button id="s_del" onclick="hapusStok()">Hapus</button><button onclick="document.getElementById('dstk').close()">Batal</button><button class="p" onclick="saveStok()">Simpan</button></div></dialog>
 <dialog id="dg"><b id="gt"></b>
 <label>Tanggal (boleh kosong)</label><input type="date" id="g_tgl">
 <label>Jenis</label><select id="g_jenis"></select>
@@ -110,7 +111,7 @@ function render(){
  ["home","bmr","bms","lap","bak"].forEach(k=>{const b=$("#n_"+k);b.style.display="flex";b.style.flexDirection="column";b.style.alignItems="center";b.style.gap="3px";b.innerHTML=navIco(k,S.tab==k)+"<span>"+NAVL[k]+"</span>"});
  const pr=S.tab=="bmr"||S.tab=="bms"||S.tab=="home";$("#ctl").style.display=pr?"":"none";$("#fab").style.display=(S.tab=="bmr"||S.tab=="bms")&&!RO?"":"none";
  $("#sb").value=S.bln;$("#sh").value=S.half;
- $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak,grf:vGrf})[S.tab]();fmtAll();$("#app").classList.add("hm")}
+ $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak,grf:vGrf,stk:vStok})[S.tab]();fmtAll();$("#app").classList.add("hm")}
 function cardA(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id}')"><div class="r"><b>${esc(e.merek||"–")}</b><span class="mu">${fd(e.tgl)}</span></div><div class="mu">${esc((e.pengirim||"–")+(e.pabrik?" ("+e.pabrik+")":""))} → ${esc(e.tujuan||"–")}</div><div class="mu">${esc(e.plat)} ${e.sopir?"("+esc(e.sopir)+")":""}</div>${num(e.d)?"":'<div class="bad" style="font-size:12px;margin-top:4px">⚠ Ongkos per kg belum diisi</div>'}<div class="r g2"><span>${fm(e.karung)} karung = ${fm(c.ton)} ton</span><b>${rp(c.total)}</b></div>${e.bayar?`<div class="r"><span class="mu">Dibayar ${rp(e.bayar)}</span></div>`:""}</div>`}
 function vHome(){return vHomeOld()}
 function vHomeOld(){const b=S.bln,h=S.half,p=P["BMR-"+b+"-"+h],q=sums((p&&p.rows)||[]),si=sisaInfo(b,h),kn=keuntunganRinci(b,h),per=`${h==1?"1–15":"16–31"} ${BLN[b]} ${S.year}`;
@@ -399,7 +400,29 @@ function vGrf(){const d=grfData(),yrs=[2026,2027,2028,2029,2030].map(y=>`<option
  if(!d.length)return sel+`<div class="sum">Belum ada data periode untuk tahun ${S.year}.</div><button class="pl" onclick="S.tab='bak';render()">Kembali</button>`;
  const L=d.map(x=>x.l),rb=v=>fm(Math.round(v/1000))+" rb",ut=v=>String(v);
  return sel+card("KEUNTUNGAN BERSIH PER PERIODE",barSvg(d.map(x=>x.kb),L,"#4ade80",rb))+card("KEUNTUNGAN YED PER PERIODE",barSvg(d.map(x=>x.yed),L,"#f0b35a",rb))+card("TAGIHAN PER PERIODE",barSvg(d.map(x=>x.tag),L,"#60a5fa",rb))+card("JUMLAH TRUK PER PERIODE",barSvg(d.map(x=>x.truk),L,"#c4b5fd",ut))+card(S.year>=2027?"BIAYA OPERASIONAL TRUK PER PERIODE":"BIAYA OPERASIONAL MUTASI PER PERIODE",barSvg(d.map(x=>x.bop),L,"#f87171",rb))+`<button class="pl" onclick="S.tab='bak';render()">Kembali</button>`}
-function vBak(){return `<button class="pl" onclick="S.tab='grf';render()">GRAFIK</button>`+vBakOld()}
+function vStok(){const back='<button class="pl" onclick="S.tab=\'bak\';render()">Kembali</button>';
+ const sel=`<select class="pl" onchange="setYear(+this.value)" style="margin-bottom:10px">${[2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${y==S.year?"selected":""}>Tahun ${y}</option>`).join("")}</select>`;
+ if(S.year<2027)return sel+`<div class="sum">Tab STOK PAKAN tersedia mulai tahun 2027.</div>`+back;
+ const y=String(S.year),L=STK.filter(e=>(e.tgl||"").startsWith(y));
+ let tm=0,tk=0;L.forEach(e=>{tm+=num(e.masuk);tk+=num(e.keluar)});
+ const cell=(v,al)=>`<td style="padding:6px 4px;border-bottom:1px solid #24463d;text-align:${al||"left"};white-space:nowrap">${v}</td>`;
+ const rowsH=newestFirst(L).map(e=>{const m=num(e.masuk),k=num(e.keluar);return `<tr onclick="openStok('${e.id}')" style="cursor:pointer">${cell(fd(e.tgl))}${cell(fm(m),"right")}${cell(fm(k),"right")}${cell(fm(m-k),"right")}${cell(esc(e.petugas||""))}${cell(esc(e.ket||""))}</tr>`}).join("");
+ const card=(t,v)=>`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px">${t}</div><div style="font-size:24px;font-weight:700;color:#fff">${v}</div></div>`;
+ return sel+`<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:8px">STOK PAKAN · ${S.year}</div>`
+  +card("STOK PAKAN",fm(tm-tk)+" kg")+card("TOTAL MASUK",fm(tm)+" kg")+card("TOTAL KELUAR",fm(tk)+" kg")
+  +`<button class="pl" onclick="openStok()" style="margin-bottom:10px">+ Tambah stok</button>`
+  +`<div class="sum" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 4px">Tanggal</th><th style="text-align:right;padding:6px 4px">Masuk</th><th style="text-align:right;padding:6px 4px">Keluar</th><th style="text-align:right;padding:6px 4px">Stok</th><th style="text-align:left;padding:6px 4px">Petugas</th><th style="text-align:left;padding:6px 4px">Tujuan/Ket</th></tr></thead><tbody>${rowsH||'<tr><td colspan="6" style="padding:8px">Belum ada data.</td></tr>'}</tbody></table></div>`+back}
+function openStok(id){const e=id?(STK.find(x=>x.id==id)||{}):{tgl:todayISO()};
+ document.getElementById("s_id").value=id||"";document.getElementById("s_tgl").value=e.tgl||todayISO();
+ ["masuk","keluar","petugas","ket"].forEach(k=>{document.getElementById("s_"+k).value=e[k]!=null?e[k]:""});
+ document.getElementById("s_del").style.display=id?"":"none";document.getElementById("dstk").showModal()}
+async function saveStok(){const id=document.getElementById("s_id").value,g=k=>document.getElementById("s_"+k).value;
+ const d={tgl:g("tgl"),masuk:num(g("masuk")),keluar:num(g("keluar")),petugas:g("petugas").trim(),ket:g("ket").trim()};
+ if(!d.tgl){alert("Isi tanggal.");return}
+ try{if(id)await db.collection("stok").doc(id).set(d);else await db.collection("stok").add(d);document.getElementById("dstk").close();toast("Tersimpan")}catch(e){alert("Gagal menyimpan: "+(e.message||e))}}
+async function hapusStok(){const id=document.getElementById("s_id").value;if(!id||!confirm("Hapus data ini?"))return;
+ try{await db.collection("stok").doc(id).delete();document.getElementById("dstk").close();toast("Dihapus")}catch(e){alert("Gagal menghapus: "+(e.message||e))}}
+function vBak(){return `<button class="pl" onclick="S.tab='grf';render()">GRAFIK</button><button class="pl" onclick="S.tab='stk';render()">STOK PAKAN</button>`+vBakOld()}
 function vBakOld(){return `<button class="pl" onclick="firebase.auth().signOut().then(()=>location.reload())">Keluar akun</button><a class="pl" href="ekspor2.html" style="display:block;text-align:center;text-decoration:none;font-weight:600">Unduh Excel (.xlsx)</a><h2>Cadangan data</h2><p class="mu">Data tersimpan di database aplikasi ini dan tampil sama di semua HP yang membukanya. Unduh cadangan berkala sebagai salinan di luar aplikasi.</p>
  <button class="pl" onclick="bakJson()">Unduh cadangan lengkap (JSON)</button><button class="pl" onclick="csv(true)">Unduh semua BMR (CSV)</button><button class="pl" onclick="csv(false)">Unduh BMR periode ini (CSV)</button>
  ${RO?"":`<h2>Pulihkan</h2><p class="mu">Pilih file cadangan JSON. Periode di dalam file akan menggantikan data periode yang sama.</p><input type="file" accept=".json,application/json" onchange="restore(this)">`}`}
@@ -460,11 +483,11 @@ function startSync(){if(startSync.d)return;startSync.d=1;
  render();
  subscribeYear();}
 let UNS=[];
-let P26={},CFG26={};
+let P26={},CFG26={},STK=[];
 function subscribeYear(){UNS.forEach(u=>{try{u()}catch(e){}});UNS=[];P={};CFG={};ready=false;
  UNS.push(db.collection(PC()).onSnapshot(s=>{P={};s.docs.forEach(d=>{const x=d.data();if(x)P[`${x.t}-${x.b}-${x.h}`]=x});ready=true;render()},()=>toast("Sinkronisasi terputus. Muat ulang halaman.")));
  UNS.push(db.doc(CF()).onSnapshot(s=>{if(s.exists){CFG=s.data();if(S.tab=="lap"&&!(document.activeElement&&document.activeElement.matches("input")))render()}},()=>{}));
- if(S.year>=2027){UNS.push(db.collection("periode").onSnapshot(s=>{P26={};s.docs.forEach(d=>{const x=d.data();if(x)P26[`${x.t}-${x.b}-${x.h}`]=x});render()},()=>{}));UNS.push(db.doc("cfg/laporan").onSnapshot(s=>{CFG26=s.exists?s.data():{};render()},()=>{}))}
+ if(S.year>=2027){UNS.push(db.collection("periode").onSnapshot(s=>{P26={};s.docs.forEach(d=>{const x=d.data();if(x)P26[`${x.t}-${x.b}-${x.h}`]=x});render()},()=>{}));UNS.push(db.doc("cfg/laporan").onSnapshot(s=>{CFG26=s.exists?s.data():{};render()},()=>{}))}UNS.push(db.collection("stok").onSnapshot(s=>{STK=s.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{}));
 render()}
 function setYear(y){S.year=y;S.edit=null;if(db)subscribeYear();else render()}
 async function masuk(){try{await firebase.auth().signInWithEmailAndPassword($("#l_em").value.trim(),$("#l_pw").value)}catch(e){$("#l_err").textContent="Email atau kata sandi salah."}}

@@ -1,0 +1,47 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LAPORAN STOK GUDANG PT.MAS</title>
+<style>:root{--bg:#0c1914;--cd:#14302a;--tx:#fff;--mu:#9fb8ae;--am:#f0b35a;--bd:#24463d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,"Segoe UI",sans-serif;padding:12px}
+h1{font-size:19px;margin:6px 0 10px}.card{background:var(--cd);border-radius:14px;padding:12px;margin-bottom:10px}.lbl{color:var(--mu);font-size:13px}.big{font-size:22px;font-weight:700}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:#0b1813;color:#fff;font-size:15px;margin:4px 0 8px}
+button{padding:10px 14px;border-radius:12px;border:0;background:#2c5b4e;color:#fff;font-weight:700;font-size:15px}button.p{background:#f0b35a;color:#111}button.d{background:#7a2e2e}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid var(--bd)}th{color:var(--mu);text-align:left}.r{text-align:right}
+.row{display:flex;gap:8px}.row>*{flex:1}.msg{color:#ffd27a;font-size:13px}</style></head><body>
+<div id="login" class="card" style="display:none"><h1>LAPORAN STOK GUDANG PT.MAS</h1><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Kata sandi"><button class="p" onclick="masuk()">Masuk</button><div id="lerr" class="msg"></div></div>
+<div id="app" style="display:none">
+<h1>LAPORAN STOK GUDANG PT.MAS</h1>
+<div class="row"><div><div class="lbl">Tahun</div><select id="yr" onchange="render()"></select></div><div><div class="lbl">&nbsp;</div><button class="p" onclick="openF()">+ Tambah</button></div></div>
+<div class="card"><div class="lbl">STOK PAKAN</div><div class="big" id="stok"></div></div>
+<div class="row"><div class="card"><div class="lbl">TOTAL MASUK</div><div class="big" id="tm"></div></div><div class="card"><div class="lbl">TOTAL KELUAR</div><div class="big" id="tk"></div></div></div>
+<div class="card" style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th class="r">Masuk</th><th class="r">Keluar</th><th class="r">Stok</th><th>Petugas</th><th>Tujuan/Ket</th></tr></thead><tbody id="rows"></tbody></table></div>
+<button onclick="logout()">Keluar</button></div>
+<dialog id="dlg" style="width:92vw;max-width:460px;background:var(--cd);color:#fff;border:1px solid var(--bd);border-radius:14px"><b id="dt">Stok pakan</b>
+<input type="hidden" id="id"><div class="lbl">Tanggal</div><input type="date" id="tgl"><div class="lbl">Pakan masuk (kg)</div><input id="masuk" inputmode="numeric"><div class="lbl">Pakan keluar (kg)</div><input id="keluar" inputmode="numeric"><div class="lbl">Nama petugas</div><input id="petugas"><div class="lbl">Tujuan / keterangan</div><input id="ket">
+<div class="row"><button class="d" id="del" onclick="hapus()">Hapus</button><button onclick="document.getElementById('dlg').close()">Batal</button><button class="p" onclick="simpan()">Simpan</button></div></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();let DATA=[];
+const num=v=>{if(typeof v==="number")return isFinite(v)?v:0;if(v==null||v==="")return 0;const n=parseFloat(String(v).replace(/\./g,"").replace(/,/g,"."));return isNaN(n)?0:n};
+const fm=n=>(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
+const fd=t=>{if(!t)return"";const p=t.split("-");return p.length==3?p[2]+"/"+p[1]+"/"+p[0]:t};
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+document.addEventListener("input",e=>{const el=e.target;if(el.matches&&el.matches('input[inputmode="numeric"]')){const raw=String(el.value);const neg=raw.trim().startsWith("-");const d=raw.replace(/[^0-9]/g,"");el.value=d?(neg?"-":"")+d.replace(/\B(?=(\d{3})+(?!\d))/g,"."):(neg?"-":"")}});
+firebase.auth().onAuthStateChanged(u=>{document.getElementById("login").style.display=u?"none":"";document.getElementById("app").style.display=u?"":"none";if(u){db.collection("stok").onSnapshot(s=>{DATA=s.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>alert("Gagal membaca data. Periksa koneksi."))}});
+async function masuk(){try{await firebase.auth().signInWithEmailAndPassword(document.getElementById("em").value.trim(),document.getElementById("pw").value)}catch(e){document.getElementById("lerr").textContent="Email atau kata sandi salah."}}
+function logout(){firebase.auth().signOut()}
+function render(){const sel=document.getElementById("yr");const years=[...new Set([2027,2028,2029,2030,...DATA.map(e=>+(e.tgl||"").slice(0,4)).filter(Boolean)])].sort();
+ if(!sel.options.length||sel.options.length!==years.length)sel.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");
+ const y=sel.value||String(years[0]),L=DATA.filter(e=>(e.tgl||"").startsWith(y));
+ let tm=0,tk=0;L.forEach(e=>{tm+=num(e.masuk);tk+=num(e.keluar)});
+ document.getElementById("stok").textContent=fm(tm-tk)+" kg";document.getElementById("tm").textContent=fm(tm)+" kg";document.getElementById("tk").textContent=fm(tk)+" kg";
+ document.getElementById("rows").innerHTML=L.slice().reverse().map(e=>`<tr onclick="openF('${e.id}')" style="cursor:pointer"><td>${fd(e.tgl)}</td><td class="r">${fm(num(e.masuk))}</td><td class="r">${fm(num(e.keluar))}</td><td class="r">${fm(num(e.masuk)-num(e.keluar))}</td><td>${esc(e.petugas)}</td><td>${esc(e.ket)}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada data.</td></tr>'}
+function openF(id){const e=id?(DATA.find(x=>x.id==id)||{}):{tgl:iso()};document.getElementById("id").value=id||"";document.getElementById("tgl").value=e.tgl||iso();
+ ["masuk","keluar","petugas","ket"].forEach(k=>{document.getElementById(k).value=e[k]!=null?(k==="masuk"||k==="keluar"?fm(num(e[k])):e[k]):""});document.getElementById("del").style.display=id?"":"none";document.getElementById("dlg").showModal()}
+async function simpan(){const id=document.getElementById("id").value,g=k=>document.getElementById(k).value;
+ const d={tgl:g("tgl"),masuk:num(g("masuk")),keluar:num(g("keluar")),petugas:g("petugas").trim(),ket:g("ket").trim()};
+ if(!d.tgl){alert("Isi tanggal.");return}
+ try{if(id)await db.collection("stok").doc(id).set(d);else await db.collection("stok").add(d);document.getElementById("dlg").close()}catch(e){alert("Gagal menyimpan: "+(e.message||e))}}
+async function hapus(){const id=document.getElementById("id").value;if(!id||!confirm("Hapus data ini?"))return;try{await db.collection("stok").doc(id).delete();document.getElementById("dlg").close()}catch(e){alert("Gagal menghapus: "+(e.message||e))}}
+</script></body></html>
