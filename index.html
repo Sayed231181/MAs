@@ -63,7 +63,7 @@ dialog input,dialog select{width:100%;padding:9px;border:1px solid var(--bd);bor
 <label>Keterangan</label><input id="f_ket"><div class="pv" id="pv"></div>
 <div class="btns"><button id="del" onclick="hapus()">Hapus</button><button onclick="dlg.close()">Batal</button><button class="p" onclick="simpan()">Simpan</button></div>
 <datalist id="dm"></datalist><datalist id="dt"></datalist><datalist id="dp"></datalist><datalist id="dsop"></datalist><datalist id="dpab"><option>PHOKPHAN</option><option>NEW HOPE</option><option>MALINDO</option><option>INDO JAYA</option><option>MABAR</option><option>GOLD COIN</option></datalist></dialog>
-<dialog id="dstk" style="width:92vw;max-width:460px"><b>Stok pakan</b><input type="hidden" id="s_id"><div style="margin-top:8px"><label>Tanggal</label><input type="date" id="s_tgl"></div><div><label>Pakan masuk (kg)</label><input id="s_masuk" inputmode="text"></div><div><label>Pakan keluar (kg)</label><input id="s_keluar" inputmode="text"></div><div><label>Nama petugas</label><input id="s_petugas"></div><div><label>Tujuan / keterangan</label><input id="s_ket"></div><div class="btns" style="margin-top:10px"><button id="s_del" onclick="hapusStok()">Hapus</button><button onclick="document.getElementById('dstk').close()">Batal</button><button class="p" onclick="saveStok()">Simpan</button></div></dialog>
+<dialog id="dstk" style="width:92vw;max-width:460px"><b>Stok pakan</b><input type="hidden" id="s_id"><div style="margin-top:8px"><label>Tanggal</label><input type="date" id="s_tgl"></div><div><label>Jenis pakan</label><input id="s_jenis"></div><div><label>Pakan masuk (kg)</label><input id="s_masuk" inputmode="text"></div><div><label>Pakan keluar (kg)</label><input id="s_keluar" inputmode="text"></div><div><label>Nama petugas</label><input id="s_petugas"></div><div><label>Tujuan / keterangan</label><input id="s_ket"></div><div class="btns" style="margin-top:10px"><button id="s_del" onclick="hapusStok()">Hapus</button><button onclick="document.getElementById('dstk').close()">Batal</button><button class="p" onclick="saveStok()">Simpan</button></div></dialog>
 <dialog id="dg"><b id="gt"></b>
 <label>Tanggal (boleh kosong)</label><input type="date" id="g_tgl">
 <label>Jenis</label><select id="g_jenis"></select>
@@ -406,18 +406,18 @@ function vStok(){const back='<button class="pl" onclick="S.tab=\'bak\';render()"
  const y=String(S.year),L=STK.filter(e=>(e.tgl||"").startsWith(y));
  let tm=0,tk=0;L.forEach(e=>{tm+=num(e.masuk);tk+=num(e.keluar)});
  const cell=(v,al)=>`<td style="padding:6px 4px;border-bottom:1px solid #24463d;text-align:${al||"left"};white-space:nowrap">${v}</td>`;
- const rowsH=newestFirst(L).map(e=>{const m=num(e.masuk),k=num(e.keluar);return `<tr onclick="openStok('${e.id}')" style="cursor:pointer">${cell(fd(e.tgl))}${cell(fm(m),"right")}${cell(fm(k),"right")}${cell(fm(m-k),"right")}${cell(esc(e.petugas||""))}${cell(esc(e.ket||""))}</tr>`}).join("");
+ const rowsH=newestFirst(L).map(e=>{const m=num(e.masuk),k=num(e.keluar);return `<tr onclick="openStok('${e.id}')" style="cursor:pointer">${cell(fd(e.tgl))}${cell(esc(e.jenis||""))}${cell(fm(m),"right")}${cell(fm(k),"right")}${cell(fm(m-k),"right")}${cell(esc(e.petugas||""))}${cell(esc(e.ket||""))}</tr>`}).join("");
  const card=(t,v)=>`<div class="sum" style="margin-bottom:10px"><div style="color:#cfd9e4;font-size:13px">${t}</div><div style="font-size:24px;font-weight:700;color:#fff">${v}</div></div>`;
  return sel+`<div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:8px">STOK PAKAN · ${S.year}</div>`
   +card("STOK PAKAN",fm(tm-tk)+" kg")+card("TOTAL MASUK",fm(tm)+" kg")+card("TOTAL KELUAR",fm(tk)+" kg")
   +`<button class="pl" onclick="openStok()" style="margin-bottom:10px">+ Tambah stok</button>`
-  +`<div class="sum" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 4px">Tanggal</th><th style="text-align:right;padding:6px 4px">Masuk</th><th style="text-align:right;padding:6px 4px">Keluar</th><th style="text-align:right;padding:6px 4px">Stok</th><th style="text-align:left;padding:6px 4px">Petugas</th><th style="text-align:left;padding:6px 4px">Tujuan/Ket</th></tr></thead><tbody>${rowsH||'<tr><td colspan="6" style="padding:8px">Belum ada data.</td></tr>'}</tbody></table></div>`+back}
+  +`<div class="sum" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 4px">Tanggal</th><th style="text-align:left;padding:6px 4px">Jenis pakan</th><th style="text-align:right;padding:6px 4px">Masuk</th><th style="text-align:right;padding:6px 4px">Keluar</th><th style="text-align:right;padding:6px 4px">Stok</th><th style="text-align:left;padding:6px 4px">Petugas</th><th style="text-align:left;padding:6px 4px">Tujuan/Ket</th></tr></thead><tbody>${rowsH||'<tr><td colspan="7" style="padding:8px">Belum ada data.</td></tr>'}</tbody></table></div>`+back}
 function openStok(id){const e=id?(STK.find(x=>x.id==id)||{}):{tgl:todayISO()};
  document.getElementById("s_id").value=id||"";document.getElementById("s_tgl").value=e.tgl||todayISO();
- ["masuk","keluar","petugas","ket"].forEach(k=>{document.getElementById("s_"+k).value=e[k]!=null?e[k]:""});
+ ["jenis","masuk","keluar","petugas","ket"].forEach(k=>{document.getElementById("s_"+k).value=e[k]!=null?e[k]:""});
  document.getElementById("s_del").style.display=id?"":"none";document.getElementById("dstk").showModal()}
 async function saveStok(){const id=document.getElementById("s_id").value,g=k=>document.getElementById("s_"+k).value;
- const d={tgl:g("tgl"),masuk:num(g("masuk")),keluar:num(g("keluar")),petugas:g("petugas").trim(),ket:g("ket").trim()};
+ const d={tgl:g("tgl"),jenis:g("jenis").trim(),masuk:num(g("masuk")),keluar:num(g("keluar")),petugas:g("petugas").trim(),ket:g("ket").trim()};
  if(!d.tgl){alert("Isi tanggal.");return}
  try{if(id)await db.collection("stok").doc(id).set(d);else await db.collection("stok").add(d);document.getElementById("dstk").close();toast("Tersimpan")}catch(e){alert("Gagal menyimpan: "+(e.message||e))}}
 async function hapusStok(){const id=document.getElementById("s_id").value;if(!id||!confirm("Hapus data ini?"))return;
