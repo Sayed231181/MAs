@@ -113,10 +113,20 @@ function render(){
  $("#sb").value=S.bln;$("#sh").value=S.half;
  $("#app").innerHTML=({home:vHome,bmr:vBmr,bms:vBms,lap:vLap,bak:vBak,grf:vGrf,stk:vStok})[S.tab]();fmtAll();$("#app").classList.add("hm")}
 function cardA(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id}')"><div class="r"><b>${esc(e.merek||"–")}</b><span class="mu">${fd(e.tgl)}</span></div><div class="mu">${esc((e.pengirim||"–")+(e.pabrik?" ("+e.pabrik+")":""))} → ${esc(e.tujuan||"–")}</div><div class="mu">${esc(e.plat)} ${e.sopir?"("+esc(e.sopir)+")":""}</div>${num(e.d)?"":'<div class="bad" style="font-size:12px;margin-top:4px">⚠ Ongkos per kg belum diisi</div>'}<div class="r g2"><span>${fm(e.karung)} karung = ${fm(c.ton)} ton</span><b>${rp(c.total)}</b></div>${e.bayar?`<div class="r"><span class="mu">Dibayar ${rp(e.bayar)}</span></div>`:""}</div>`}
-function vHome(){let ex="";if(S.year>=2027){const b=S.bln,h=S.half,R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=sums(R),sx=P["BMS-"+b+"-"+h]||{rows:[]};
+function vHome(){const old=vHomeOld();if(S.year<2027)return old;const b=S.bln,h=S.half,R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=sums(R),sx=P["BMS-"+b+"-"+h]||{rows:[]};
  const OM=jn(sx,"Ongkos mutasi"),OP=jn(sx,"Biaya operasional ekspedisi"),T=jn(sx,"Ongkos Trontón"),C1=jn(sx,"Ongkos Cold 1"),C2=jn(sx,"Ongkos Cold 2"),AM=jn(sx,"Ambilan Abang Adi");
- const k=q.tag-(OM+T+C1+C2)-OP-trukOf(b,h)*FEEPT,half=0.5*k,aa=half-AM;
- const big=v=>`<div style="font-size:30px;font-weight:700;color:#fff;margin-top:4px">${v}</div>`;ex=`<div class="sum" style="margin-bottom:12px"><div style="color:#cfd9e4;font-size:13px">Keuntungan Abang Adi periode ini</div>${big(rp(half))}${big(rp(aa))}</div>`+`<div class="sum" style="margin-bottom:12px"><div style="color:#cfd9e4;font-size:13px">Keuntungan YED</div>${big(rp(half))}</div>`;} return ex+vHomeOld()}
+ const k=q.tag-(OM+T+C1+C2)-OP-trukOf(b,h)*FEEPT,half=0.5*k,aa=half-AM,sisa=sisaInfo(b,h).akhir,truk=Math.ceil(trukOf(b,h));
+ const per=`${h==1?"1–15":"16–akhir"} ${BLN[b].toUpperCase()} ${S.year}`;
+ const big=`<div class="sum" style="padding:20px;text-align:center"><div style="font-size:14px;letter-spacing:.5px;color:#9fb8ae;font-weight:700">PERIODE ${per}</div><div style="font-size:34px;font-weight:800;margin:8px 0 2px">${rp(q.tag+q.mut)}</div><div style="font-size:14px;color:#9fb8ae">Total tagihan PT periode ini</div></div>`;
+ const row=(l,v)=>`<div style="padding:8px 0;border-bottom:1px solid #24463d;text-align:center"><div style="color:#cfd9e4;font-size:11px">${l}</div><div style="font-size:20px;font-weight:700;color:#fff">${v}</div></div>`;
+ const blk=`<div class="sum" style="margin-top:12px;text-align:center">`
+  +row("JUMLAH TRUK | TON",`${truk} truk &nbsp;|&nbsp; ${fm(q.ton)} ton`)
+  +row("SISA TAGIHAN PT",rp(sisa))
+  +row("KEUNTUNGAN ABANG ADI",rp(half))
+  +row("SISA SALDO ABANG ADI",rp(aa))
+  +`<div style="padding:8px 0;text-align:center"><div style="color:#cfd9e4;font-size:11px">KEUNTUNGAN YED</div><div style="font-size:20px;font-weight:700;color:#fff">${rp(half)}</div></div></div>`;
+ const at=old.lastIndexOf('<div class="sum" style="margin-top:12px;padding:18px">',old.indexOf('SEPANJANG'));
+ return big+blk+(at>0?old.slice(at):"")}
 function vHomeOld(){const b=S.bln,h=S.half,p=P["BMR-"+b+"-"+h],q=sums((p&&p.rows)||[]),si=sisaInfo(b,h),kn=keuntunganRinci(b,h),per=`${h==1?"1–15":"16–31"} ${BLN[b]} ${S.year}`;
  const all=Object.values(P).filter(x=>x.t=="BMR");let n=0,ton=0,tag=0,by=0,pjAll=0;all.forEach(x=>{const z=sums(x.rows||[]);n+=(x.rows||[]).length;ton+=z.ton;tag+=z.tag+z.mut;by+=z.bay+num(x.bayar);});pjAll=Object.entries(P).filter(([k,x])=>x.t=="BMR").reduce((a,[k,x])=>a+pajakDoc(x,k),0);
  const sisaAll=tag-by-pjAll,dibayar=by;
