@@ -116,9 +116,7 @@ function cardA(e){const c=calc(e);return `<div class="cd" onclick="openF('${e.id
 function vHome(){let ex="";if(S.year>=2027){const b=S.bln,h=S.half,R=((P["BMR-"+b+"-"+h]||{}).rows)||[],q=sums(R),sx=P["BMS-"+b+"-"+h]||{rows:[]};
  const OM=jn(sx,"Ongkos mutasi"),OP=jn(sx,"Biaya operasional ekspedisi"),T=jn(sx,"Ongkos Trontón"),C1=jn(sx,"Ongkos Cold 1"),C2=jn(sx,"Ongkos Cold 2"),AM=jn(sx,"Ambilan Abang Adi");
  const k=q.tag-(OM+T+C1+C2)-OP-trukOf(b,h)*FEEPT,half=0.5*k,aa=half-AM;
- const tile=(l,v)=>`<div class="sum" style="margin-top:10px"><div style="color:#cfd9e4;font-size:13px">${l}</div><div style="font-size:22px;font-weight:700;color:#fff">${v}</div></div>`;
- ex=tile("Keuntungan Abang Adi periode ini",rp(half))+tile("Sisa saldo Abang Adi (sisa kas Abang Adi)",rp(aa))+tile("Keuntungan YED (50% dari keuntungan bersih)",rp(half));}
- return vHomeOld()+ex}
+ const big=v=>`<div style="font-size:30px;font-weight:700;color:#fff;margin-top:4px">${v}</div>`;ex=`<div class="sum" style="margin-bottom:12px"><div style="color:#cfd9e4;font-size:13px">Keuntungan Abang Adi periode ini</div>${big(rp(half))}${big(rp(aa))}</div>`+`<div class="sum" style="margin-bottom:12px"><div style="color:#cfd9e4;font-size:13px">Keuntungan YED</div>${big(rp(half))}</div>`;} return ex+vHomeOld()}
 function vHomeOld(){const b=S.bln,h=S.half,p=P["BMR-"+b+"-"+h],q=sums((p&&p.rows)||[]),si=sisaInfo(b,h),kn=keuntunganRinci(b,h),per=`${h==1?"1–15":"16–31"} ${BLN[b]} ${S.year}`;
  const all=Object.values(P).filter(x=>x.t=="BMR");let n=0,ton=0,tag=0,by=0,pjAll=0;all.forEach(x=>{const z=sums(x.rows||[]);n+=(x.rows||[]).length;ton+=z.ton;tag+=z.tag+z.mut;by+=z.bay+num(x.bayar);});pjAll=Object.entries(P).filter(([k,x])=>x.t=="BMR").reduce((a,[k,x])=>a+pajakDoc(x,k),0);
  const sisaAll=tag-by-pjAll,dibayar=by;
