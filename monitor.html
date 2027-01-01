@@ -387,7 +387,7 @@ function vLapOld(){const {N,Y}=lapVal(),kn=N.pembayaran-N.pajak-N.ongkos-N.fee-N
  +`<h2>Saldo awal dan penyesuaian</h2><p class="mu">Angka tetap yang ikut dijumlahkan di rumus Excel. Ubah hanya jika Excel Anda berubah.</p>`+ADJ.map(([k,l])=>adj(k,l)).join("")
  +`<div style="height:24px"></div><h2>Kas YED</h2>`+YED.map(([k,l])=>ln(l,Y[k])).join("")+`<div class="ln t"><span>Total pendapatan</span><span>${rp(tp)}</span></div>`+ln("Biaya perawatan truk dan operasional",Y.biaya)+`<div class="ln t"><span>Keuntungan bersih usaha ekspedisi</span><span class="${ky>=0?"ok":"bad"}">${rp(ky)}</span></div>`}
 function grfData(){const out=[];for(let b=0;b<12;b++)for(let h=1;h<=2;h++){const r=P["BMR-"+b+"-"+h],sx=P["BMS-"+b+"-"+h];if(!r&&!sx)continue;const R=(r&&r.rows)||[],q=sums(R),x=sx||{rows:[]};
- const OM=jn(x,"Ongkos mutasi"),OP=jn(x,"Biaya operasional ekspedisi"),T=jn(x,"Ongkos Trontón"),C1=jn(x,"Ongkos Cold 1"),C2=jn(x,"Ongkos Cold 2"),OT=jn(x,"Operasional Trontón"),OC1=jn(x,"Operasional Cold 1"),OC2=jn(x,"Operasional Cold 2"),OBM=jn(x,"Biaya operasional mutasi");
+ const OM=jn(x,"Ongkos mutasi"),OP=jn(x,"Biaya operasional ekspedisi"),T=jn(x,"Ongkos Trontón"),C1=jn(x,"Ongkos Cold 1"),C2=jn(x,"Ongkos Cold 2"),OT=jn(x,"Operasional Trontón"),OC1=jn(x,"Operasional Cold 1"),OC2=jn(x,"Operasional Cold 2"),OBM=jn(x,"Biaya operasional mutasi"),OY=jn(x,"Operasional YED");
  const kb=S.year>=2027?q.tag-(OM+T+C1+C2)-OP:num(keuntunganPeriode(b,h));
  out.push({l:BLN[b].slice(0,3)+" "+(h==1?"1–15":"16–"),tag:q.tag,truk:Math.ceil(trukOf(b,h)),kb,yed:S.year>=2027?(0.5*kb+T+C1+C2-OT-OC1-OC2-OY):num(saldoPeriode(b,h).total),bop:S.year>=2027?OT+OC1+OC2:OBM})}
  return out}
@@ -399,7 +399,7 @@ function vGrf(){const d=grfData(),yrs=[2026,2027,2028,2029,2030].map(y=>`<option
  const card=(t,svg)=>`<div class="sum" style="margin-bottom:12px"><div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:8px">${t}</div>${svg}</div>`;
  if(!d.length)return sel+`<div class="sum">Belum ada data periode untuk tahun ${S.year}.</div><button class="pl" onclick="S.tab='bak';render()">Kembali</button>`;
  const L=d.map(x=>x.l),rb=v=>fm(Math.round(v/1000))+" rb",ut=v=>String(v);
- return sel+card("KEUNTUNGAN BERSIH PER PERIODE",barSvg(d.map(x=>x.kb),L,"#4ade80",rb))+card("KEUNTUNGAN YED PER PERIODE",barSvg(d.map(x=>x.yed),L,"#f0b35a",rb))+card("TAGIHAN PER PERIODE",barSvg(d.map(x=>x.tag),L,"#60a5fa",rb))+card("JUMLAH TRUK PER PERIODE",barSvg(d.map(x=>x.truk),L,"#c4b5fd",ut))+card(S.year>=2027?"BIAYA OPERASIONAL TRUK PER PERIODE":"BIAYA OPERASIONAL MUTASI PER PERIODE",barSvg(d.map(x=>x.bop),L,"#f87171",rb))+`<button class="pl" onclick="S.tab='bak';render()">Kembali</button>`}
+ return sel+card("KEUNTUNGAN BERSIH PER PERIODE",barSvg(d.map(x=>x.kb),L,"#4ade80",rb))+card("TAGIHAN PER PERIODE",barSvg(d.map(x=>x.tag),L,"#60a5fa",rb))+card("JUMLAH TRUK PER PERIODE",barSvg(d.map(x=>x.truk),L,"#c4b5fd",ut))+`<button class="pl" onclick="S.tab='bak';render()">Kembali</button>`}
 function vStok(){const back='<button class="pl" onclick="S.tab=\'bak\';render()">Kembali</button>';
  const sel=`<select class="pl" onchange="setYear(+this.value)" style="margin-bottom:10px">${[2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${y==S.year?"selected":""}>Tahun ${y}</option>`).join("")}</select>`;
  if(S.year<2027)return sel+`<div class="sum">Tab STOK PAKAN tersedia mulai tahun 2027.</div>`+back;
